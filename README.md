@@ -2,7 +2,7 @@
 **Autor:** Kacper Kot
 
 ## Opis Projektu
-Zadanie polegało na uruchomieniu zintegrowanego środowiska LEMP (Linux, Nginx, MySQL, PHP) oraz panelu phpMyAdmin przy użyciu Docker Compose. Zaimplementowano zaawansowaną architekturę, spełniającą standardy bezpieczeństwa:
+Zadanie polegało na uruchomieniu zintegrowanego środowiska LEMP (Linux, Nginx, MySQL, PHP) oraz panelu phpMyAdmin przy użyciu Docker Compose:
 - **Dedykowany obraz PHP**: Zbudowano własny obraz PHP-FPM (na bazie Alpine) z wbudowanym rozszerzeniem `mysqli` (poprzez `Dockerfile`).
 - **Bezpieczeństwo (Docker Secrets)**: Hasło do bazy danych jest przekazywane bezpiecznie przy użyciu mechanizmu `secrets`, bez użycia zmiennych środowiskowych z hasłem w formie jawnej.
 - **Izolacja sieciowa**: Zastosowano sieci `front_net` oraz `back_net`. Sieć `back_net` posiada flagę `internal: true`, co oznacza całkowitą izolację bazy danych i silników PHP od sieci zewnętrznej.
