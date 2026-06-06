@@ -1,0 +1,75 @@
+services:
+  # Baza danych
+  mysql_db:
+    image: mysql:8.0
+    container_name: db_server
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql_root_secret
+    secrets:
+      - mysql_root_secret
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - back_net
+
+  # Silnik PHP
+  php_processor:
+    build: 
+      context: ./php_dockerfile
+    container_name: php_engine
+    restart: always
+    secrets:
+      - mysql_root_secret
+    volumes:
+      - ./public_html:/var/www/html
+    networks:
+      - back_net
+    depends_on:
+      - mysql_db
+
+  # Silnik phpMyAdmin
+  db_admin:
+    image: phpmyadmin:fpm-alpine
+    container_name: pma_engine
+    restart: always
+    environment:
+      PMA_HOST: mysql_db
+    volumes:
+      - pma_files_volume:/var/www/html
+    networks:
+      - back_net
+    depends_on:
+      - mysql_db
+
+  # Router / Serwer statyczny Nginx
+  web_router:
+    image: nginx:alpine
+    container_name: nginx_router
+    restart: always
+    ports:
+      - "4001:4001"
+      - "6001:6001"
+    volumes:
+      - ./site_config/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./public_html:/var/www/html:ro
+      - pma_files_volume:/var/www/pma_files:ro
+    networks:
+      - front_net
+      - back_net
+    depends_on:
+      - php_processor
+      - db_admin
+
+volumes:
+  db_data:
+  pma_files_volume:
+
+networks:
+  front_net:
+  back_net:
+    internal: true # Pełna izolacja od internetu
+
+secrets:
+  mysql_root_secret:
+    file: ./db_secret.txt
